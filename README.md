@@ -23,6 +23,16 @@ node main.ts
 npm start
 ```
 
+Fill in the placeholders for a specific project:
+
+```sh
+node main.ts --app "Todo App" --feature "task CRUD" --stack "Next.js + tRPC"
+```
+
+Any flag left out keeps its `[APP]` / `[FEATURE]` / `[STACK]` placeholder.
+The generated text must stay within 1–1000 characters; the program exits
+with an error if a substitution would push it over the limit.
+
 Requires Node 22 or later. No dependencies — Node standard library only.
 The formula is written to `/output/entry.txt` (987 characters, under the
 1000-character gate).

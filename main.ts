@@ -17,7 +17,51 @@ const lines: string[] = [
   "Reuse: swap [APP], [FEATURE], [STACK] for any project. For a throwaway script, drop rule 3 only.",
 ];
 
-const formula: string = lines.join("\n");
+// Optional CLI overrides, e.g.:
+//   node main.ts --app "Todo App" --feature "task CRUD" --stack "Next.js + tRPC"
+// Any placeholder left unset keeps its [APP] / [FEATURE] / [STACK] text so the
+// formula stays reusable as-is.
+function readArg(name: string): string | undefined {
+  const args: string[] = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    const arg: string = args[i] as string;
+    let raw: string | undefined;
+    if (arg === `--${name}` && i + 1 < args.length) {
+      raw = args[i + 1] as string;
+    } else if (arg.startsWith(`--${name}=`)) {
+      raw = arg.slice(name.length + 3);
+    }
+    if (raw !== undefined) {
+      const value: string = raw.trim();
+      if (value.length === 0) {
+        console.error(`Error: --${name} must not be empty.`);
+        process.exit(1);
+      }
+      return value;
+    }
+  }
+  return undefined;
+}
+
+const app: string | undefined = readArg("app");
+const feature: string | undefined = readArg("feature");
+const stack: string | undefined = readArg("stack");
+
+let formula: string = lines.join("\n");
+// Substitute only the first occurrence of each placeholder (the prompt's
+// opening line). The "Reuse:" line keeps the placeholder names so the
+// formula still documents how to reuse it.
+if (app !== undefined) formula = formula.replace("[APP]", app);
+if (feature !== undefined) formula = formula.replace("[FEATURE]", feature);
+if (stack !== undefined) formula = formula.replace("[STACK]", stack);
+
+// The competition entry must be 1-1000 characters; fail loudly otherwise.
+if (formula.length < 1 || formula.length > 1000) {
+  console.error(
+    `Error: generated formula is ${formula.length} characters, but the entry must be 1-1000 characters. Shorten --app / --feature / --stack and try again.`,
+  );
+  process.exit(1);
+}
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", formula, "utf8");
